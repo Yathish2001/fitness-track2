@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack Pro - Advanced Fitness Tracking</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <style>
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .workout-entry { transition: all 0.3s ease; }
+        .workout-entry:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .progress-bar { transition: width 0.5s ease; }
+        .exercise-card { transition: all 0.3s ease; }
+        .exercise-card:hover { transform: scale(1.02); }
+        .stat-card { background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%); }
+        .btn-primary {
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+        }
+        
+        /* Fitness Animations */
+        @keyframes dumbbellMove {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            25% { transform: translateX(10px) rotate(5deg); }
+            75% { transform: translateX(-10px) rotate(-5deg); }
+        }
+        
+        @keyframes fitnessJump {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-20px) scale(1.1); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        @keyframes slideInUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .fitness-dumbbell {
+            animation: dumbbellMove 2s ease-in-out infinite;
+        }
+        
+        .fitness-jump {
+            animation: fitnessJump 1.5s ease-in-out infinite;
+        }
+        
+        .fitness-pulse {
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        .animate-slide-up { animation: slideInUp 0.5s ease-out; }
+        .animate-fade-in { animation: fadeIn 0.5s ease-out; }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+        
+        .fitness-cartoon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.3);
+        }
+        .animate-pulse-slow { animation: pulse 2s infinite; }
+        .animate-fade-in { animation: fadeIn 0.8s ease-out; }
+        
+        .page-transition { transition: all 0.3s ease; }
+        .gym-bg { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); }
+        .home-bg { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+        
+        /* Loading animation */
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Progress ring */
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.5s ease;
+        }
+        
+        /* Floating animation */
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- User Registration Modal -->
+    <div id="registrationModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
+        <div class="bg-white rounded-lg p-8 w-96 animate__animated animate__fadeInDown">
+            <div class="text-center mb-6">
+                <div class="fitness-cartoon fitness-dumbbell mx-auto mb-4">
+                    <i class="fas fa-dumbbell"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-800">Welcome to FitTrack Bharat</h2>
+                <p class="text-gray-600">Start your fitness journey the Indian way! 🇮🇳</p>
+            </div>
+            
+            <form id="registrationForm">
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Full Name</label>
+                    <input type="text" id="userName" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-orange-500" required>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Email</label>
+                    <input type="email" id="userEmail" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-orange-500" required>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Current Weight (kg)</label>
+                    <input type="number" id="currentWeight" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-orange-500" min="30" max="200" required>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Height (cm)</label>
+                    <input type="number" id="userHeight" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-orange-500" min="120" max="250" required>
+                </div>
+                
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Fitness Goal</label>
+                    <select id="fitnessGoal" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-orange-500" required>
+                        <option value="">Select your goal</option>
+                        <option value="lose">Lose Weight</option>
+                        <option value="gain">Gain Muscle</option>
+                        <option value="maintain">Maintain Fitness</option>
+                    </select>
+                </div>
+                
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Workout Preference</label>
+                    <select id="workoutPreference" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-orange-500" required>
+                        <option value="">Select preference</option>
+                        <option value="gym">Gym Workout</option>
+                        <option value="home">Home Workout</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="w-full btn-primary text-white py-3 rounded-lg hover:opacity-90 transition">
+                    Get Started
+                </button>
+            </form>
+        </div>
+    </div>
+    <!-- Header -->
+    <header class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="fitness-cartoon fitness-jump">
+                        <i class="fas fa-dumbbell"></i>
+                    </div>
+                    <h1 class="text-2xl font-bold text-gray-800">FitTrack Bharat</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="text-right">
+                        <p class="text-sm text-gray-600">Welcome back,</p>
+                        <p id="headerUserName" class="font-bold text-orange-600">User</p>
+                    </div>
+                    <button class="btn-primary text-white px-4 py-2 rounded-lg hover:opacity-90 transition">
+                        <i class="fas fa-user mr-2"></i>Profile
+                    </button>
+                    <button onclick="exportData()" class="bg-orange-100 text-orange-600 px-4 py-2 rounded-lg hover:bg-orange-200 transition">
+                        <i class="fas fa-download mr-2"></i>Export Data
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-white border-b sticky top-16 z-40">
+        <div class="container mx-auto px-4">
+            <div class="flex space-x-1">
+                <button onclick="switchTab('dashboard')" class="tab-btn px-6 py-3 text-gray-600 hover:text-orange-600 border-b-2 border-transparent hover:border-orange-600 transition whitespace-nowrap" data-tab="dashboard">
+                    <i class="fas fa-chart-line mr-2"></i>Dashboard
+                </button>
+                <button onclick="switchTab('workout')" class="tab-btn px-6 py-3 text-gray-600 hover:text-orange-600 border-b-2 border-transparent hover:border-orange-600 transition whitespace-nowrap" data-tab="workout">
+                    <i class="fas fa-plus-circle mr-2"></i>Log Workout
+                </button>
+                <button onclick="switchTab('plans')" class="tab-btn px-6 py-3 text-gray-600 hover:text-orange-600 border-b-2 border-transparent hover:border-orange-600 transition whitespace-nowrap" data-tab="plans">
+                    <i class="fas fa-calendar-alt mr-2"></i>Workout Plans
+                </button>
+                <button onclick="switchTab('diet')" class="tab-btn px-6 py-3 text-gray-600 hover:text-orange-600 border-b-2 border-transparent hover:border-orange-600 transition whitespace-nowrap" data-tab="diet">
+                    <i class="fas fa-utensils mr-2"></i>Diet Plans
+                </button>
+                <button onclick="switchTab('progress')" class="tab-btn px-6 py-3 text-gray-600 hover:text-orange-600 border-b-2 border-transparent hover:border-orange-600 transition whitespace-nowrap" data-tab="progress">
+                    <i class="fas fa-trophy mr-2"></i>Progress
+                </button>
+                <button onclick="switchTab('history')" class="tab-btn px-6 py-3 text-gray-600 hover:text-orange-600 border-b-2 border-transparent hover:border-orange-600 transition whitespace-nowrap" data-tab="history">
+                    <i class="fas fa-history mr-2"></i>History
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active animate-fade-in">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6 animate-slide-up">Your Fitness Dashboard</h2>
+            
+            <!-- User Stats Card -->
+            <div class="bg-white rounded-lg shadow-lg p-6 mb-6 animate-slide-up">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800">Profile Overview</h3>
+                        <p id="userStats" class="text-gray-600 mt-2">Loading your stats...</p>
+                    </div>
+                    <div class="text-center">
+                        <svg class="progress-ring" width="80" height="80">
+                            <circle class="text-gray-200" stroke="currentColor" stroke-width="8" fill="transparent" r="36" cx="40" cy="40"></circle>
+                            <circle id="progressCircle" class="progress-ring-circle text-orange-600" stroke="currentColor" stroke-width="8" fill="transparent" r="36" cx="40" cy="40" stroke-dasharray="226.2" stroke-dashoffset="226.2"></circle>
+                        </svg>
+                        <p class="text-sm text-gray-600 mt-2">Goal Progress</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="stat-card text-white p-6 rounded-lg shadow-lg animate-slide-up floating">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-white/80 text-sm">Total Workouts</p>
+                            <p id="totalWorkouts" class="text-3xl font-bold">0</p>
+                        </div>
+                        <i class="fas fa-fire text-3xl text-white/50"></i>
+                    </div>
+                </div>
+                <div class="stat-card text-white p-6 rounded-lg shadow-lg animate-slide-up floating" style="animation-delay: 0.2s">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-white/80 text-sm">Current Streak</p>
+                            <p id="currentStreak" class="text-3xl font-bold">0</p>
+                        </div>
+                        <i class="fas fa-calendar-check text-3xl text-white/50"></i>
+                    </div>
+                </div>
+                <div class="stat-card text-white p-6 rounded-lg shadow-lg animate-slide-up floating" style="animation-delay: 0.4s">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-white/80 text-sm">Weight Progress</p>
+                            <p id="weightProgress" class="text-3xl font-bold">0</p>
+                        </div>
+                        <i class="fas fa-weight text-3xl text-white/50"></i>
+                    </div>
+                </div>
+                <div class="stat-card text-white p-6 rounded-lg shadow-lg animate-slide-up floating" style="animation-delay: 0.6s">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-white/80 text-sm">Calories Burned</p>
+                            <p id="caloriesBurned" class="text-3xl font-bold">0</p>
+                        </div>
+                        <i class="fas fa-fire-alt text-3xl text-white/50"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white rounded-lg shadow-lg p-6 hover:shadow-xl transition cursor-pointer animate-slide-up" onclick="switchTab('workout')">
+                    <div class="text-center">
+                        <i class="fas fa-plus-circle text-orange-600 text-3xl mb-3"></i>
+                        <h3 class="font-bold text-gray-800">Quick Workout</h3>
+                        <p class="text-gray-600 text-sm">Log today's workout</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-lg p-6 hover:shadow-xl transition cursor-pointer animate-slide-up" style="animation-delay: 0.2s" onclick="switchTab('diet')">
+                    <div class="text-center">
+                        <i class="fas fa-utensils text-green-600 text-3xl mb-3"></i>
+                        <h3 class="font-bold text-gray-800">Meal Plan</h3>
+                        <p class="text-gray-600 text-sm">View your diet plan</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-lg p-6 hover:shadow-xl transition cursor-pointer animate-slide-up" style="animation-delay: 0.4s" onclick="switchTab('progress')">
+                    <div class="text-center">
+                        <i class="fas fa-chart-line text-blue-600 text-3xl mb-3"></i>
+                        <h3 class="font-bold text-gray-800">Track Progress</h3>
+                        <p class="text-gray-600 text-sm">See your improvements</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Log Workout Tab -->
+        <div id="workout" class="tab-content">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">Log Workout</h2>
+            
+            <div class="bg-white rounded-lg shadow-lg p-6 animate-slide-up">
+                <form id="workoutForm">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                            <label class="block text-gray-700 text-sm font-bold mb-2">Workout Name</label>
+                            <input type="text" id="workoutName" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-orange-500" placeholder="e.g., Morning Workout" required>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 text-sm font-bold mb-2">Date</label>
+                            <input type="date" id="workoutDate" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-orange-500" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Exercises</label>
+                        <div id="exercisesList" class="space-y-4">
+                            <div class="exercise-entry border border-gray-200 rounded-lg p-4">
+                                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                    <select class="exercise-select px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-orange-500" required>
+                                        <option value="">Select Exercise</option>
+                                    </select>
+                                    <input type="number" class="sets-input px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-orange-500" placeholder="Sets" min="1" required>
+                                    <input type="number" class="reps-input px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-orange-500" placeholder="Reps" min="1" required>
+                                    <input type="number" class="weight-input px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-orange-500" placeholder="Weight (kg)" min="0" step="2.5">
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" onclick="addExerciseField()" class="mt-4 bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition">
+                            <i class="fas fa-plus mr-2"></i>Add Exercise
+                        </button>
+                    </div>
+
+                    <div class="flex justify-end space-x-4">
+                        <button type="button" onclick="clearWorkoutForm()" class="bg-gray-300 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-400 transition">
+                            Clear
+                        </button>
+                        <button type="submit" class="btn-primary text-white px-6 py-2 rounded-lg hover:opacity-90 transition">
+                            Save Workout
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Workout Plans Tab -->
+        <div id="plans" class="tab-content">
+            <div class="text-center mb-8">
+                <div class="fitness-cartoon fitness-pulse inline-block mb-4">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">Your Personalized Workout Plan</h2>
+                <p class="text-gray-600">7-day professional workout routine based on your preference</p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-lg shadow-lg p-6 animate-slide-up">
+                    <div class="flex items-center mb-4">
+                        <div class="fitness-cartoon fitness-dumbbell mr-3">
+                            <i class="fas fa-dumbbell"></i>
+                        </div>
+                        <div class="gym-bg text-white p-3 rounded-lg flex-1">
+                            <h3 class="text-xl font-bold">Gym Workout Plan</h3>
+                            <p class="text-white/80 text-sm">For gym enthusiasts with equipment access</p>
+                        </div>
+                    </div>
+                    <div id="gymWorkoutPlan" class="space-y-3">
+                        <!-- Gym workout plan will be populated here -->
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-lg shadow-lg p-6 animate-slide-up" style="animation-delay: 0.2s">
+                    <div class="flex items-center mb-4">
+                        <div class="fitness-cartoon fitness-jump mr-3">
+                            <i class="fas fa-home"></i>
+                        </div>
+                        <div class="home-bg text-white p-3 rounded-lg flex-1">
+                            <h3 class="text-xl font-bold">Home Workout Plan</h3>
+                            <p class="text-white/80 text-sm">For home workouts with minimal equipment</p>
+                        </div>
+                    </div>
+                    <div id="homeWorkoutPlan" class="space-y-3">
+                        <!-- Home workout plan will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diet Plans Tab -->
+        <div id="diet" class="tab-content">
+            <div class="text-center mb-8">
+                <div class="fitness-cartoon fitness-pulse inline-block mb-4">
+                    <i class="fas fa-utensils"></i>
+                </div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">Your Personalized Diet Plan</h2>
+                <p class="text-gray-600">Indian nutrition plan tailored to your fitness goals</p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-lg shadow-lg p-6 animate-slide-up">
+                    <div class="flex items-center mb-4">
+                        <div class="fitness-cartoon fitness-dumbbell mr-3">
+                            <i class="fas fa-dumbbell"></i>
+                        </div>
+                        <div class="bg-gradient-to-r from-green-500 to-green-600 text-white p-3 rounded-lg flex-1">
+                            <h3 class="text-xl font-bold">Gym Diet Plan</h3>
+                            <p class="text-white/80 text-sm">High protein diet for muscle building</p>
+                        </div>
+                    </div>
+                    <div id="gymDietPlan" class="space-y-3">
+                        <!-- Gym diet plan will be populated here -->
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-lg shadow-lg p-6 animate-slide-up" style="animation-delay: 0.2s">
+                    <div class="flex items-center mb-4">
+                        <div class="fitness-cartoon fitness-jump mr-3">
+                            <i class="fas fa-home"></i>
+                        </div>
+                        <div class="bg-gradient-to-r from-blue-500 to-blue-600 text-white p-3 rounded-lg flex-1">
+                            <h3 class="text-xl font-bold">Home Diet Plan</h3>
+                            <p class="text-white/80 text-sm">Balanced nutrition for home fitness</p>
+                        </div>
+                    </div>
+                    <div id="homeDietPlan" class="space-y-3">
+                        <!-- Home diet plan will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Tab -->
+        <div id="progress" class="tab-content">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">Progress & Competition</h2>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2">
+                    <div class="bg-white rounded-lg shadow-lg p-6 animate-slide-up">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Weight Progress Chart</h3>
+                        <div id="weightChart" class="h-64 bg-gray-50 rounded-lg flex items-center justify-center">
+                            <p class="text-gray-500">Weight tracking chart will appear here</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg shadow-lg p-6 mt-6 animate-slide-up" style="animation-delay: 0.2s">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Achievement Badges</h3>
+                        <div id="achievementBadges" class="grid grid-cols-4 gap-4">
+                            <!-- Achievement badges will be populated here -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <div class="bg-white rounded-lg shadow-lg p-6 animate-slide-up" style="animation-delay: 0.4s">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Leaderboard</h3>
+                        <div id="leaderboard" class="space-y-3">
+                            <!-- Leaderboard will be populated here -->
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg shadow-lg p-6 mt-6 animate-slide-up" style="animation-delay: 0.6s">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Challenges</h3>
+                        <div id="challenges" class="space-y-3">
+                            <!-- Challenges will be populated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Tab -->
+        <div id="history" class="tab-content">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">Workout History</h2>
+            
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <input type="date" id="historyFilter" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-orange-500">
+                    <select id="historySort" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-orange-500">
+                        <option value="date-desc">Newest First</option>
+                        <option value="date-asc">Oldest First</option>
+                        <option value="name">By Name</option>
+                    </select>
+                </div>
+                
+                <div id="workoutHistory" class="space-y-4">
+                    <p class="text-gray-500 text-center py-8">No workout history available.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- User Profile Modal -->
+    <div id="userProfileModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white rounded-lg p-6 w-96 animate__animated animate__fadeInDown">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">Your Profile</h3>
+            <div id="userProfileContent">
+                <!-- User profile content will be populated here -->
+            </div>
+            <div class="flex justify-end mt-6">
+                <button onclick="hideUserProfile()" class="bg-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-400 transition">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
